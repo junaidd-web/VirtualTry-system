@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}Garment Catalog — VTRY{% endblock %}
+{% block content %}
+<div class="container page-content">
+  <h1 class="catalog-title reveal">The Catalog</h1>
+  <p class="reveal" style="margin-bottom:2rem">Browse {{ grouped.values()|map('length')|sum }} garments across {{ grouped|length }} categories</p>
+
+  {% set icons = {'top':'👕','shirt':'👔','abaya':'🧕','kameez':'👘','shalwar':'🩲','pants':'👖','jeans':'👖','skirt':'👗','blouse':'👚','jacket':'🧥','hoodie':'🧥','suit':'🤵'} %}
+  {% set labels = {'top':'T-Shirts','shirt':'Formal Shirts','abaya':'Abayas','kameez':'Kameez','shalwar':'Shalwar','pants':'Pants','jeans':'Jeans','skirt':'Skirts','blouse':'Blouses','jacket':'Jackets','hoodie':'Hoodies','suit':'Suits'} %}
+
+  <div class="cat-tabs reveal" id="catalogCatTabs">
+    <button type="button" class="cat-tab active" data-cat="all">All</button>
+    {% for gtype in grouped.keys() %}
+    <button type="button" class="cat-tab" data-cat="{{ gtype }}">{{ labels.get(gtype, gtype.title()) }}</button>
+    {% endfor %}
+  </div>
+
+  {% for gtype, items in grouped.items() %}
+  <div class="catalog-section catalog-cat-section reveal" data-cat="{{ gtype }}">
+    <div class="catalog-section-header">
+      <h2>{{ labels.get(gtype, gtype.title()) }}</h2>
+      <span class="badge badge-pale">{{ items|length }}</span>
+    </div>
+    <div class="grid-4">
+      {% for g in items %}
+      <div class="catalog-card" onclick="window.location='/tryon?garment_id={{ g.id }}'">
+        <img src="/static/garments/{{ g.image_path }}" alt="{{ g.name }}" onerror="this.style.opacity='.25'">
+        <div class="info">
+          <h4>{{ g.name }}</h4>
+          <span class="type">{{ g.type }}</span>
+          <span class="try-link">Try On →</span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+
+  {% if not grouped %}
+  <div class="empty-state reveal"><p>No garments yet. Check back soon.</p></div>
+  {% endif %}
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script>
+document.querySelectorAll('#catalogCatTabs .cat-tab').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    document.querySelectorAll('#catalogCatTabs .cat-tab').forEach(function (t) { t.classList.remove('active'); });
+    btn.classList.add('active');
+    var cat = btn.getAttribute('data-cat');
+    document.querySelectorAll('.catalog-cat-section').forEach(function (sec) {
+      sec.style.display = (cat === 'all' || sec.getAttribute('data-cat') === cat) ? '' : 'none';
+    });
+  });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard — VTRY{% endblock %}
+{% block content %}
+<div class="container page-content">
+  <header class="page-header reveal">
+    <h1 class="page-hero-title">Welcome back, <em>{{ session.username }}</em></h1>
+    <p>Your personal virtual try-on studio</p>
+  </header>
+  <hr class="divider">
+
+  <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:2.5rem" class="reveal">
+    <a href="{{ url_for('tryon') }}" class="btn btn-primary">New Try-On →</a>
+    <a href="{{ url_for('catalog') }}" class="btn btn-outline">Browse Catalog</a>
+    <a href="{{ url_for('my_results') }}" class="btn btn-ghost">All Results</a>
+  </div>
+
+  <span class="section-label reveal">Recent Try-Ons</span>
+
+  {% if results %}
+  <div class="grid-3 reveal">
+    {% for r in results %}
+    <a href="{{ url_for('result', filename=r.result_image) }}" class="result-grid-card">
+      <img src="/static/results/{{ r.result_image }}" alt="Try-On Result" onerror="this.style.display='none'">
+      <div class="meta">
+        <strong>{{ r.garment_name }}</strong>
+        <span>{{ r.color }} · {{ r.created_at[:10] }}</span>
+        <span class="hover-link">View →</span>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state reveal">
+    <p>No try-ons yet.<br><a href="{{ url_for('catalog') }}" class="link-arrow">Start exploring →</a></p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

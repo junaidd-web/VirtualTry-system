@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}Register — VTRY{% endblock %}
+{% block content %}
+<div class="auth-split">
+  <div class="auth-split-left reveal">
+    <a href="/" class="auth-logo">✦ VTRY</a>
+    <h2>Start styling<br><em>your way.</em></h2>
+    <p>Create a free account and explore virtual try-on with AI-powered fit recommendations.</p>
+  </div>
+  <div class="auth-split-right">
+    <div class="auth-form-wrap reveal">
+      <h2>Create Account</h2>
+      <p class="auth-sub">Start your virtual try-on journey today</p>
+      <form method="POST">
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" name="username" placeholder="Choose a username" required>
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" name="email" placeholder="your@email.com" required>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" name="password" placeholder="Create a strong password" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+      </form>
+      <hr class="divider divider--light" style="margin:1.5rem 0">
+      <p style="text-align:center;font-size:0.88rem">Already have an account? <a href="/login" class="link-arrow">Sign In</a></p>
+    </div>
+  </div>
+</div>
+{% endblock %}

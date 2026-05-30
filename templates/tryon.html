@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% block title %}Virtual Try-On — VTRY{% endblock %}
+{% block content %}
+<div class="container tryon-page">
+  <h1 class="tryon-title reveal">Virtual Try-On</h1>
+
+  <form method="POST" enctype="multipart/form-data">
+    <div class="tryon-layout reveal">
+      <div>
+        <span class="section-label">Your Photo</span>
+        <div class="upload-zone" id="uploadZone">
+          <input type="file" name="user_image" id="imageInput" accept="image/*" required onchange="previewImage(event)">
+          <div class="upload-content" id="uploadContent">
+            <span class="u-icon">↑</span>
+            <p><strong>Drop your photo here</strong></p>
+            <p style="font-size:0.8rem;margin-top:0.5rem;color:var(--text-secondary)">or click to upload · JPG/PNG · Max 16MB</p>
+          </div>
+        </div>
+        <div id="previewBox" style="display:none;margin-top:1rem;text-align:center">
+          <img id="previewImg" alt="Preview" style="max-width:100%;max-height:280px;margin:0 auto;border:1px solid var(--border)">
+          <span class="status-pill" style="margin-top:0.75rem">Photo ready</span>
+        </div>
+      </div>
+
+      <div>
+        <span class="section-label">Select Garment</span>
+        <input type="hidden" name="garment_id" id="garmentId" value="{{ garment.id if garment else '' }}" required>
+
+        {% set icons = {'top':'👕','shirt':'👔','abaya':'🧕','kameez':'👘','shalwar':'🩲','pants':'👖','jeans':'👖','skirt':'👗','blouse':'👚','jacket':'🧥','hoodie':'🧥'} %}
+        {% set labels = {'top':'Tops','shirt':'Shirts','abaya':'Abaya','kameez':'Kameez','shalwar':'Shalwar','pants':'Pants','jeans':'Jeans','skirt':'Skirts','blouse':'Blouses','jacket':'Jackets','hoodie':'Hoodies'} %}
+
+        <div class="cat-tabs" id="catTabs" style="margin-bottom:1rem">
+          <button type="button" class="cat-tab active" onclick="filterCat('all',this)">All</button>
+          {% for gtype in grouped.keys() %}
+          <button type="button" class="cat-tab" onclick="filterCat('{{ gtype }}',this)">{{ labels.get(gtype,gtype.title()) }}</button>
+          {% endfor %}
+        </div>
+
+        <div class="garment-picker">
+          <div class="garment-scroll" id="garmentGrid">
+            {% for g in garments %}
+            <div class="garment-card {% if garment and garment.id==g.id %}selected{% endif %}"
+                 id="gc-{{ g.id }}" data-type="{{ g.type }}"
+                 onclick="selectGarment({{ g.id }},'{{ g.name }}','{{ g.color }} · {{ g.size }}',this)">
+              <img src="/static/garments/{{ g.image_path }}" alt="{{ g.name }}" onerror="this.style.opacity='.3'">
+              <div class="g-info">
+                <strong>{{ g.name }}</strong><br>
+                <span style="color:var(--text-secondary)">{{ g.color }} · {{ g.size }}</span>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div id="selectedPreview" style="display:{% if garment %}block{% else %}none{% endif %};margin-top:1.25rem;padding:1rem;border:1px solid var(--border);background:var(--white)">
+          <span class="section-label" style="margin-bottom:0.5rem">Selected</span>
+          <p id="selectedName" style="font-weight:700">{{ garment.name if garment else '' }}</p>
+          <p id="selectedInfo" style="font-size:0.85rem;color:var(--text-secondary)">{{ (garment.color+' · '+garment.size) if garment else '' }}</p>
+        </div>
+      </div>
+    </div>
+
+    {% if ai_enabled %}
+    <div class="reveal" style="margin-top:1.5rem">
+      <span class="status-pill">FASHN AI Active — realistic try-on enabled</span>
+    </div>
+    {% else %}
+    <div class="reveal" style="margin-top:1.5rem">
+      <span class="status-pill">Overlay mode — add FASHN_API_KEY to .env for AI try-on</span>
+    </div>
+    {% endif %}
+
+    <button type="submit" class="btn btn-primary btn-block btn-lg reveal" id="submitBtn" style="margin-top:1.5rem">Generate Try-On →</button>
+    <div class="loading-box" id="loadingBox">
+      <div class="spinner"></div>
+      <p style="font-size:0.88rem;color:var(--text-secondary)">Generating your look…</p>
+      <div class="loading-bar"><div class="loading-fill"></div></div>
+    </div>
+  </form>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script>
+window.__garmentData = {
+  {% for g in garments %}
+  {{ g.id }}: { name: "{{ g.name }}", info: "{{ g.color }} · {{ g.size }}", type: "{{ g.type }}", img: "/static/garments/{{ g.image_path }}" }{% if not loop.last %},{% endif %}
+  {% endfor %}
+};
+</script>
+<script src="{{ url_for('static', filename='js/tryon.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+{% block title %}Your Look — VTRY{% endblock %}
+{% block content %}
+{% if result %}
+<img src="/static/results/{{ filename }}" alt="Try-On Result" class="result-hero-img reveal" onerror="this.style.display='none'">
+{% endif %}
+
+<div class="container result-body">
+  <header class="reveal" style="margin-bottom:2rem">
+    <span class="section-label">Try-On Complete</span>
+    <h1 style="font-size:clamp(2rem,4vw,3rem)">Your Look is Ready</h1>
+    {% if tryon_mode == 'ai' %}
+    <p>AI-generated virtual try-on — garment fitted to your body</p>
+    {% else %}
+    <p>Basic preview — garment placed on your photo (not AI-fitted)</p>
+    {% endif %}
+  </header>
+
+  {% if tryon_mode != 'ai' %}
+  <div class="alert-box reveal">
+    <span class="section-label">Overlay Mode</span>
+    <p style="font-size:0.9rem;margin-top:0.5rem">Add <code>FASHN_API_KEY</code> to <code>.env</code> for realistic AI try-on. <a href="https://fashn.ai" target="_blank" rel="noopener" class="link-arrow">Get a key</a></p>
+    {% if ai_enabled %}
+    <p style="font-size:0.85rem;margin-top:0.5rem;color:var(--text-secondary)">API key is set but AI failed this run — check terminal logs.</p>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% if result %}
+  <div class="reveal" style="margin-bottom:1.5rem;display:flex;gap:0.75rem;flex-wrap:wrap">
+    <span class="badge badge-sage">{{ result.garment_name }}</span>
+    <span class="badge badge-pale">{{ result.color }}</span>
+    {% if result.size %}<span class="badge badge-pale">Size {{ result.size }}</span>{% endif %}
+    <span style="font-size:0.8rem;color:var(--text-secondary);align-self:center">{{ result.created_at[:16] }}</span>
+  </div>
+  {% endif %}
+
+  <div class="result-split reveal">
+    <div>
+      {% if result %}
+      <div class="compare-grid" style="margin-bottom:2rem">
+        <div>
+          <span class="section-label">Your Photo</span>
+          <img src="/static/uploads/{{ result.user_image }}" alt="Your Photo" style="max-height:280px;margin:1rem auto 0;object-fit:contain" onerror="this.style.display='none'">
+        </div>
+        <div>
+          <span class="section-label">AI Result</span>
+          <img src="/static/results/{{ filename }}" alt="Result" style="max-height:280px;margin:1rem auto 0;object-fit:contain" onerror="this.style.display='none'">
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="fit-panel">
+      {% if fit and fit.status %}
+      {% set fit_score = fit.fit_score if fit.fit_score is defined else 75 %}
+      {% set rec_size  = fit.recommended_size if fit.recommended_size else fit.current_size %}
+      {% set alt_size  = fit.alternative_size if fit.alternative_size else rec_size %}
+      {% set body_pct  = (fit.body_ratio * 100)|round(1) if fit.body_ratio is defined else (fit.body_width if fit.body_width is defined else 0) %}
+      {% set garm_pct  = (fit.garment_ratio * 100)|round(1) if fit.garment_ratio is defined else (fit.garment_width if fit.garment_width is defined else 0) %}
+
+      <span class="section-label">Fit Analysis</span>
+      <h2 style="margin-bottom:1.25rem">{{ fit.label }}</h2>
+
+      <div class="fit-size-badge" style="background:{{ fit.color }};border:1px solid {{ fit.color }}">
+        Size {{ rec_size }}
+      </div>
+
+      <div class="fit-score-big" style="color:{{ fit.color }}">
+        {{ fit_score }}<span>/100</span>
+      </div>
+      <p style="font-size:0.9rem;margin-bottom:1rem">{{ fit.message }}</p>
+
+      {% if fit.ai_fit_analysis %}
+      <span class="status-pill">AI Vision Analysis</span>
+      {% else %}
+      <span class="status-pill">Pixel Analysis</span>
+      {% endif %}
+
+      <hr class="divider divider--light" style="margin:1.5rem 0">
+
+      <ol class="fit-tips" style="list-style:none;counter-reset:tip">
+        <li style="padding:0.65rem 0;padding-left:2rem;position:relative;border-bottom:1px solid var(--border)"><span style="position:absolute;left:0;font-weight:700;color:var(--accent)">1</span>Tagged size: <strong>{{ fit.current_size if fit.current_size else (result.size if result else '?') }}</strong></li>
+        {% if fit.detailed_advice %}<li style="padding:0.65rem 0;padding-left:2rem;position:relative;border-bottom:1px solid var(--border)"><span style="position:absolute;left:0;font-weight:700;color:var(--accent)">2</span>{{ fit.detailed_advice }}</li>{% endif %}
+        {% if fit.styling_tip %}<li style="padding:0.65rem 0;padding-left:2rem;position:relative;border-bottom:1px solid var(--border)"><span style="position:absolute;left:0;font-weight:700;color:var(--accent)">3</span>{{ fit.styling_tip }}</li>{% endif %}
+        {% if not fit.ai_fit_analysis and body_pct > 0 %}
+        <li style="padding:0.65rem 0;padding-left:2rem;position:relative"><span style="position:absolute;left:0;font-weight:700;color:var(--accent)">4</span>Body {{ body_pct }}% · Garment {{ garm_pct }}%</li>
+        {% endif %}
+        {% if fit.ai_fit_analysis and fit.body_type %}<li style="padding:0.65rem 0;padding-left:2rem;position:relative"><span style="position:absolute;left:0;font-weight:700;color:var(--accent)">4</span>Body: {{ fit.body_type }}{% if fit.garment_cut %} · Cut: {{ fit.garment_cut }}{% endif %}</li>{% endif %}
+      </ol>
+
+      <div style="margin-top:1.25rem;padding:1rem;border:1px solid var(--border);font-size:0.85rem">
+        {% if fit.status=='too_tight' or fit.status=='slightly_tight' %}
+        <strong>Recommendation:</strong> Try size <strong style="color:var(--accent)">{{ rec_size }}</strong>
+        {% elif fit.status=='too_loose' or fit.status=='slightly_loose' %}
+        <strong>Recommendation:</strong> Try size <strong style="color:var(--accent)">{{ rec_size }}</strong>
+        {% else %}
+        <strong>Great choice!</strong> Size <strong style="color:var(--accent)">{{ rec_size }}</strong> works well.
+        {% endif %}
+      </div>
+
+      {% if fit.confidence %}
+      <p style="margin-top:1rem;font-size:0.75rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-secondary)">
+        Confidence: {{ fit.confidence }}
+      </p>
+      {% endif %}
+      {% else %}
+      <p style="color:var(--text-secondary)">No fit analysis available.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-top:3rem" class="reveal">
+    <a href="/static/results/{{ filename }}" download class="btn btn-primary">Download Result</a>
+    <a href="{{ url_for('tryon') }}" class="btn btn-outline">New Try-On</a>
+    <a href="{{ url_for('catalog') }}" class="btn btn-ghost">Browse Catalog</a>
+    <a href="{{ url_for('my_results') }}" class="btn btn-ghost">My Results</a>
+  </div>
+</div>
+{% endblock %}

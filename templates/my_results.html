@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}My Results — VTRY{% endblock %}
+{% block content %}
+<div class="container page-content">
+  <h1 class="catalog-title reveal">My Results</h1>
+  <p class="reveal" style="margin-bottom:2.5rem">All your saved virtual try-on looks</p>
+
+  {% if results %}
+  <div class="grid-4 reveal">
+    {% for r in results %}
+    <div class="result-grid-card">
+      <a href="{{ url_for('result', filename=r.result_image) }}">
+        <img src="/static/results/{{ r.result_image }}" alt="Result" onerror="this.style.display='none'">
+      </a>
+      <div class="meta">
+        <strong>{{ r.garment_name }}</strong>
+        <span>{{ r.color }} · {{ r.created_at[:10] }}</span>
+        <a href="{{ url_for('result', filename=r.result_image) }}" class="link-arrow" style="margin-top:0.5rem;display:inline-block">View</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state reveal">
+    <p>No results yet.<br><a href="{{ url_for('tryon') }}" class="link-arrow">Start Try-On →</a></p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

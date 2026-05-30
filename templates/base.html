@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}VTRY — Virtual Try-On{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+{% if session.user_id %}
+<nav class="site-nav" id="siteNav">
+  <a href="{{ url_for('dashboard') }}" class="nav-logo">✦ VTRY</a>
+  <div class="nav-links">
+    <a href="{{ url_for('dashboard') }}">Dashboard</a>
+    <a href="{{ url_for('catalog') }}">Catalog</a>
+    <a href="{{ url_for('tryon') }}">Try On</a>
+    <a href="{{ url_for('my_results') }}">Results</a>
+  </div>
+  <div class="nav-auth">
+    <div class="nav-user"><div class="avatar">{{ session.username[0].upper() }}</div>{{ session.username }}</div>
+    <a href="{{ url_for('logout') }}" class="btn btn-ghost btn-sm">Logout</a>
+  </div>
+</nav>
+{% endif %}
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for cat, msg in messages %}
+    <div class="flash-box {{ cat }}">{% if cat=='success' %}✓{% elif cat=='error' %}✕{% else %}⚠{% endif %} {{ msg }}</div>
+  {% endfor %}
+{% endwith %}
+
+<div class="page-wrap">{% block content %}{% endblock %}</div>
+
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <span class="footer-logo">✦ VTRY</span>
+    <div class="site-footer-links">
+      <a href="/">Home</a>
+      <a href="/login">Sign In</a>
+      <a href="/register">Register</a>
+    </div>
+    <span class="site-footer-copy">© VTRY · UAF Final Year Project</span>
+  </div>
+</footer>
+
+<script>
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+(function () {
+  var nav = document.getElementById('siteNav');
+  if (!nav) return;
+  window.addEventListener('scroll', function () {
+    nav.classList.toggle('is-scrolled', window.scrollY > 20);
+  });
+})();
+</script>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

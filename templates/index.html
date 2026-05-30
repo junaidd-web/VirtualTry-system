@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VTRY — Virtual Try-On System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<nav class="landing-nav">
+  <a href="/" class="nav-logo">✦ VTRY</a>
+  <div class="nav-auth">
+    <a href="/login" class="btn btn-outline-light btn-sm">Sign In</a>
+    <a href="/register" class="btn btn-primary btn-sm">Get Started</a>
+  </div>
+</nav>
+
+<section class="landing-hero section-dark reveal">
+  <div class="landing-hero-deco" aria-hidden="true"></div>
+  <div class="landing-hero-content">
+    <span class="section-label section-label--light">AI-Powered Fashion Technology</span>
+    <h1>
+      Try Before You<br>
+      <span class="line-accent">Buy Online.</span>
+    </h1>
+    <p class="landing-hero-sub">Upload your photo and virtually try on any garment. See exactly how clothes look on you before purchasing.</p>
+    <div class="landing-hero-btns">
+      <a href="/register" class="btn btn-primary btn-lg">Start Trying On →</a>
+      <a href="/login" class="btn btn-outline-light btn-lg">Sign In</a>
+    </div>
+  </div>
+</section>
+
+<section class="landing-stats reveal">
+  <div class="landing-stat">
+    <div class="num">6s</div>
+    <div class="lbl">Processing Time</div>
+  </div>
+  <div class="landing-stat">
+    <div class="num">100%</div>
+    <div class="lbl">Free to Use</div>
+  </div>
+  <div class="landing-stat">
+    <div class="num">AI</div>
+    <div class="lbl">Powered</div>
+  </div>
+</section>
+
+<section class="landing-features section-ivory reveal">
+  <span class="section-label">Why VTRY</span>
+  <h2>Smart Shopping,<br>Smarter Decisions</h2>
+  <div class="feat-grid">
+    <div class="feat-card reveal">
+      <span class="feat-num">01</span>
+      <h3>AI Processing</h3>
+      <p>Advanced computer vision aligns garments to your body for a realistic visual preview every time.</p>
+    </div>
+    <div class="feat-card reveal">
+      <span class="feat-num">02</span>
+      <h3>Reduce Returns</h3>
+      <p>Know exactly how a garment looks before buying. Cut down on costly and frustrating return rates.</p>
+    </div>
+    <div class="feat-card reveal">
+      <span class="feat-num">03</span>
+      <h3>Instant Results</h3>
+      <p>Virtual try-on generated in seconds. Fast, smooth, and completely hassle-free.</p>
+    </div>
+    <div class="feat-card reveal">
+      <span class="feat-num">04</span>
+      <h3>Secure & Private</h3>
+      <p>Your photos are stored securely with encrypted passwords. Only you can access your results.</p>
+    </div>
+    <div class="feat-card reveal">
+      <span class="feat-num">05</span>
+      <h3>Garment Catalog</h3>
+      <p>Browse a curated catalog of tops, shirts, jackets, and more. New items added regularly.</p>
+    </div>
+    <div class="feat-card reveal">
+      <span class="feat-num">06</span>
+      <h3>Save & Compare</h3>
+      <p>Save all your try-on results, download them, and compare different outfits side by side.</p>
+    </div>
+  </div>
+</section>
+
+<section class="landing-steps section-dark reveal">
+  <div class="landing-steps-inner">
+    <span class="section-label section-label--light">How It Works</span>
+    <h2>Four Simple Steps</h2>
+    <div class="steps-timeline">
+      <div class="step-item reveal">
+        <div class="step-num">01</div>
+        <h4>Register & Login</h4>
+        <p>Create your free account and sign in securely to access all features.</p>
+      </div>
+      <div class="step-item reveal">
+        <div class="step-num">02</div>
+        <h4>Upload Your Photo</h4>
+        <p>Upload a clear front-facing photo for the best try-on results.</p>
+      </div>
+      <div class="step-item reveal">
+        <div class="step-num">03</div>
+        <h4>Pick a Garment</h4>
+        <p>Browse and select any clothing item from our growing catalog.</p>
+      </div>
+      <div class="step-item reveal">
+        <div class="step-num">04</div>
+        <h4>See Your Look</h4>
+        <p>Get your AI-generated virtual try-on result instantly and download it.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="landing-cta section-sage reveal">
+  <h2>Ready to Try It On?</h2>
+  <p>Join VTRY today and transform the way you shop for clothes online. Completely free, no credit card required.</p>
+  <a href="/register" class="btn btn-ivory btn-lg">Create Free Account →</a>
+</section>
+
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <span class="footer-logo">✦ VTRY</span>
+    <div class="site-footer-links">
+      <a href="/login">Sign In</a>
+      <a href="/register">Register</a>
+    </div>
+    <span class="site-footer-copy"></span>
+  </div>
+</footer>
+
+<script>
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>

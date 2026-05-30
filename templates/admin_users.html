@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}Manage Users — VTRY{% endblock %}
+{% block content %}
+<div class="admin-shell">
+  <aside class="admin-sidebar">
+    <a href="{{ url_for('admin_dashboard') }}" class="sidebar-logo">✦ VTRY</a>
+    <nav>
+      <a href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+      <a href="{{ url_for('admin_garments') }}">Garments</a>
+      <a href="{{ url_for('admin_users') }}" class="active">Users</a>
+      <a href="{{ url_for('admin_logout') }}">Logout</a>
+    </nav>
+  </aside>
+  <main class="admin-main">
+    <span class="section-label reveal">Admin</span>
+    <h1 class="reveal" style="margin-bottom:2rem">All Users</h1>
+
+    <div class="grid-3 reveal" style="margin-bottom:2rem">
+      <div class="admin-stat"><div class="num">{{ users|length }}</div><p style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.12em;margin-top:0.35rem;color:var(--text-secondary)">Total</p></div>
+      <div class="admin-stat"><div class="num">{{ users|selectattr('tryons','gt',0)|list|length }}</div><p style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.12em;margin-top:0.35rem;color:var(--text-secondary)">Active</p></div>
+      <div class="admin-stat"><div class="num">{{ users|sum(attribute='tryons') }}</div><p style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.12em;margin-top:0.35rem;color:var(--text-secondary)">Try-Ons</p></div>
+    </div>
+
+    <div class="card reveal">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;margin-bottom:1.5rem">
+        <h3 style="font-family:var(--font-display)">Registered Users</h3>
+        <input type="text" id="userSearch" class="search-input" style="max-width:280px;margin:0" placeholder="Search…" oninput="filterUsers()">
+      </div>
+      <div style="overflow-x:auto">
+        <table id="usersTable">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>User</th>
+              <th>Email</th>
+              <th>Try-Ons</th>
+              <th>Joined</th>
+              <th>Activity</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for u in users %}
+            <tr class="user-row" data-name="{{ u.username|lower }}" data-email="{{ u.email|lower }}">
+              <td>#{{ u.id }}</td>
+              <td><strong>{{ u.username }}</strong></td>
+              <td>{{ u.email }}</td>
+              <td><span class="badge badge-pale">{{ u.tryons }}</span></td>
+              <td>{{ u.created_at[:10] }}</td>
+              <td>{% if u.tryons == 0 %}New{% elif u.tryons < 5 %}Active{% else %}Power{% endif %}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" style="text-align:center;padding:3rem">No users registered yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div id="noResults" style="display:none;padding:2rem;text-align:center;color:var(--text-secondary)">No matches.</div>
+      <p style="margin-top:1rem;font-size:0.8rem;color:var(--text-secondary)">Showing <span id="rowCount">{{ users|length }}</span> of {{ users|length }} users</p>
+    </div>
+  </main>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script>
+function filterUsers() {
+  var q = document.getElementById('userSearch').value.toLowerCase();
+  var visible = 0;
+  document.querySelectorAll('.user-row').forEach(function (r) {
+    var match = r.dataset.name.includes(q) || r.dataset.email.includes(q);
+    r.style.display = match ? '' : 'none';
+    if (match) visible++;
+  });
+  document.getElementById('rowCount').textContent = visible;
+  document.getElementById('noResults').style.display = visible === 0 ? 'block' : 'none';
+}
+</script>
+{% endblock %}

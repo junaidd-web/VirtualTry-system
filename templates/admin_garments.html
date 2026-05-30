@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% block title %}Manage Garments — VTRY{% endblock %}
+{% block content %}
+<div class="admin-shell">
+  <aside class="admin-sidebar">
+    <a href="{{ url_for('admin_dashboard') }}" class="sidebar-logo">✦ VTRY</a>
+    <nav>
+      <a href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+      <a href="{{ url_for('admin_garments') }}" class="active">Garments</a>
+      <a href="{{ url_for('admin_users') }}">Users</a>
+      <a href="{{ url_for('admin_logout') }}">Logout</a>
+    </nav>
+  </aside>
+  <main class="admin-main">
+    <span class="section-label reveal">Admin</span>
+    <h1 class="reveal" style="margin-bottom:2rem">Manage Garments</h1>
+
+    <div class="layout-split reveal">
+      <div class="card">
+        <h3 style="font-family:var(--font-display);margin-bottom:1.5rem">Add New Garment</h3>
+        <form method="POST" enctype="multipart/form-data">
+          <div class="form-group">
+            <label>Garment Name</label>
+            <input type="text" name="name" placeholder="e.g. Blue Denim Jacket" required>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Type</label>
+              <select name="type">
+                <option value="top">Top</option>
+                <option value="jacket">Jacket</option>
+                <option value="shirt">Shirt</option>
+                <option value="hoodie">Hoodie</option>
+                <option value="abaya">Abaya</option>
+                <option value="kameez">Kameez</option>
+                <option value="blouse">Blouse</option>
+                <option value="skirt">Skirt</option>
+                <option value="pants">Pants</option>
+                <option value="jeans">Jeans</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Size</label>
+              <select name="size">
+                <option>XS</option>
+                <option>S</option>
+                <option selected>M</option>
+                <option>L</option>
+                <option>XL</option>
+                <option>XXL</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Color</label>
+            <input type="text" name="color" placeholder="e.g. Navy Blue">
+          </div>
+          <div class="form-group">
+            <label>Garment Image</label>
+            <div class="upload-zone" style="min-height:140px;padding:1.5rem">
+              <input type="file" name="image" accept="image/*" required>
+              <span class="u-icon">↑</span>
+              <p style="font-size:0.85rem"><strong>Select image</strong></p>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Add to Catalog</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3 style="font-family:var(--font-display);margin-bottom:1.5rem">All Garments <span class="badge badge-pale">{{ garments|length }}</span></h3>
+        {% if garments %}
+        <input type="text" id="garmentSearch" class="search-input" placeholder="Search garments…" oninput="filterGarments()">
+        <div id="garmentList" style="max-height:560px;overflow-y:auto">
+          {% for g in garments %}
+          <div class="g-list-row" data-name="{{ g.name|lower }}" data-color="{{ g.color|lower }}" data-type="{{ g.type|lower }}">
+            <div style="width:56px;height:56px;border:1px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;background:var(--bg-secondary)">
+              <img src="/static/garments/{{ g.image_path }}" style="width:52px;height:52px;object-fit:contain" alt="" onerror="this.style.display='none'">
+            </div>
+            <div style="flex:1;min-width:0">
+              <strong style="font-size:0.88rem">{{ g.name }}</strong>
+              <p style="font-size:0.75rem;color:var(--text-secondary);margin-top:0.2rem">{{ g.color }} · {{ g.size }} · {{ g.type }}</p>
+            </div>
+            <a href="{{ url_for('delete_garment', gid=g.id) }}"
+               onclick="return confirm('Delete \'{{ g.name }}\'? This cannot be undone.')"
+               class="btn btn-danger btn-sm">Delete</a>
+          </div>
+          {% endfor %}
+        </div>
+        <div id="noResults" style="display:none;padding:2rem;text-align:center;color:var(--text-secondary)">No matches.</div>
+        {% else %}
+        <p style="color:var(--text-secondary)">No garments yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script>
+function filterGarments() {
+  var q = document.getElementById('garmentSearch').value.toLowerCase();
+  var visible = 0;
+  document.querySelectorAll('.g-list-row').forEach(function (r) {
+    var match = r.dataset.name.includes(q) || r.dataset.color.includes(q) || r.dataset.type.includes(q);
+    r.style.display = match ? 'flex' : 'none';
+    if (match) visible++;
+  });
+  document.getElementById('noResults').style.display = visible === 0 ? 'block' : 'none';
+}
+</script>
+{% endblock %}
